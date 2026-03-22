@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Уроки — EL · Influence Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --accent: #E8530A; --gold: #D4A843; --green: #4ade80;
+      --bg: #0D0D1A; --surface: #16162A; --surface2: #1E1E35;
+      --border: rgba(255,255,255,0.07); --text: #F0EDE8; --muted: rgba(240,237,232,0.5);
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; border-bottom: 0.5px solid var(--border); background: rgba(13,13,26,0.95); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+    .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 7px; text-decoration: none; color: var(--text); }
+    .logo-dot { width: 7px; height: 7px; background: #E8530A; border-radius: 50%; }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .back-link { color: var(--muted); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+    .back-link:hover { color: var(--text); }
+    .nav-grade-badge { padding: 5px 14px; border-radius: 100px; font-size: 12px; font-weight: 500; }
+    .ngb-junior { background: rgba(74,222,128,0.12); color: var(--green); border: 0.5px solid rgba(74,222,128,0.2); }
+
+    .layout { display: grid; grid-template-columns: 290px 1fr; min-height: calc(100vh - 54px); }
+
+    /* SIDEBAR */
+    .sidebar { background: var(--surface); border-right: 0.5px solid var(--border); display: flex; flex-direction: column; }
+    .sidebar-top { padding: 20px; border-bottom: 0.5px solid var(--border); }
+    .sidebar-top h3 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .sidebar-top p { font-size: 12px; color: var(--muted); }
+    .overall-bar { margin-top: 10px; }
+    .ob-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: var(--muted); }
+    .ob-pct { color: var(--gold); font-weight: 500; }
+    .ob-track { height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+    .ob-fill { height: 100%; width: 20%; background: linear-gradient(90deg, var(--gold), var(--accent)); border-radius: 2px; transition: width 0.5s ease; }
+
+    .grade-tabs { display: flex; border-bottom: 0.5px solid var(--border); }
+    .grade-tab { flex: 1; padding: 10px 4px; font-size: 12px; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; transition: all 0.2s; text-align: center; border-bottom: 2px solid transparent; }
+    .grade-tab:hover { color: var(--text); }
+    .grade-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+    .lesson-scroll { overflow-y: auto; flex: 1; padding: 8px 0 20px; }
+    .module-header { padding: 14px 20px 5px; font-size: 10px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; font-weight: 500; }
+    .lesson-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 16px; cursor: pointer; transition: background 0.15s; border-left: 2px solid transparent; }
+    .lesson-item:hover { background: var(--surface2); }
+    .lesson-item.active { background: rgba(232,83,10,0.08); border-left-color: var(--accent); }
+    .lesson-item.completed { opacity: 0.75; }
+    .lesson-status { width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+    .ls-done { background: rgba(74,222,128,0.12); color: var(--green); }
+    .ls-active { background: rgba(232,83,10,0.15); color: var(--accent); }
+    .ls-locked { background: rgba(255,255,255,0.04); color: var(--muted); }
+    .lesson-name { font-size: 13px; color: var(--muted); flex: 1; line-height: 1.3; }
+    .lesson-item.active .lesson-name { color: var(--text); }
+    .lesson-dur { font-size: 11px; color: var(--muted); opacity: 0.6; }
+
+    /* MAIN */
+    .main { padding: 40px 52px; overflow-y: auto; max-height: calc(100vh - 54px); }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+    .bc-sep { opacity: 0.4; }
+    .bc-cur { color: var(--text); }
+    .breadcrumb a { color: var(--muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--text); }
+
+    .lesson-badge-row { margin-bottom: 12px; }
+    .lbadge { display: inline-flex; align-items: center; gap: 6px; background: rgba(212,168,67,0.1); border: 0.5px solid rgba(212,168,67,0.25); border-radius: 100px; padding: 4px 12px; font-size: 11px; color: var(--gold); font-weight: 500; }
+    .lesson-title { font-family: 'Syne', sans-serif; font-size: clamp(24px, 3.5vw, 36px); font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; line-height: 1.1; }
+    .lesson-meta { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+    .meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+
+    .ai-strip { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: rgba(232,83,10,0.06); border: 0.5px solid rgba(232,83,10,0.2); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; flex-wrap: wrap; }
+    .ai-strip-left { display: flex; align-items: center; gap: 12px; }
+    .ai-avatar { width: 36px; height: 36px; background: rgba(232,83,10,0.15); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .ai-strip strong { font-size: 13px; font-weight: 500; display: block; }
+    .ai-strip span { font-size: 12px; color: var(--muted); }
+    .ai-online { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .ai-online-dot { width: 5px; height: 5px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+    .ai-ask { background: var(--accent); color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: none; white-space: nowrap; }
+    .ai-ask:hover { opacity: 0.85; }
+
+    .cblock { background: var(--surface); border: 0.5px solid var(--border); border-radius: 16px; padding: 28px 32px; margin-bottom: 18px; }
+    .cblock-label { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; font-weight: 500; margin-bottom: 12px; }
+    .cblock-text { font-size: 15px; color: var(--text); line-height: 1.8; font-weight: 300; }
+    .cblock-text p { margin-bottom: 14px; }
+    .cblock-text p:last-child { margin-bottom: 0; }
+    .cblock-text strong { font-weight: 500; }
+
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 4px; }
+    .cc { background: var(--surface2); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px; }
+    .cc-tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; margin-bottom: 8px; }
+    .t-nano { background: rgba(74,222,128,0.1); color: var(--green); }
+    .t-micro { background: rgba(212,168,67,0.1); color: var(--gold); }
+    .t-macro { background: rgba(232,83,10,0.1); color: #ff7a45; }
+    .t-mega { background: rgba(138,43,226,0.1); color: #c084fc; }
+    .cc-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .cc-sub { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .cc-followers { font-size: 11px; color: var(--muted); margin-top: 8px; border-top: 0.5px solid var(--border); padding-top: 8px; }
+
+    .insight { background: rgba(74,222,128,0.05); border: 0.5px solid rgba(74,222,128,0.2); border-radius: 10px; padding: 14px 18px; margin-top: 16px; }
+    .insight-label { font-size: 11px; color: var(--green); font-weight: 500; margin-bottom: 5px; }
+    .insight-text { font-size: 14px; color: var(--text); line-height: 1.6; }
+
+    .mtable { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .mtable th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 500; padding: 8px 12px; border-bottom: 0.5px solid var(--border); letter-spacing: 0.5px; text-transform: uppercase; }
+    .mtable td { padding: 10px 12px; font-size: 13px; border-bottom: 0.5px solid rgba(255,255,255,0.04); vertical-align: top; }
+    .mtable tr:last-child td { border-bottom: none; }
+    .mtable tr:hover td { background: rgba(255,255,255,0.02); }
+    .td-name { font-weight: 500; }
+    .td-desc { color: var(--muted); font-weight: 300; }
+    .td-formula { font-family: monospace; font-size: 12px; color: var(--gold); background: rgba(212,168,67,0.08); padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+
+    .action-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding-top: 24px; border-top: 0.5px solid var(--border); }
+    .btn-ghost { background: transparent; border: 0.5px solid var(--border); color: var(--muted); padding: 12px 20px; border-radius: 10px; font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; text-decoration: none; display: inline-block; }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+    .btn-gold { background: transparent; border: 0.5px solid rgba(212,168,67,0.4); color: var(--gold); padding: 12px 22px; border-radius: 10px; font-size: 14px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; text-decoration: none; display: inline-block; }
+    .btn-gold:hover { background: rgba(212,168,67,0.08); }
+    .btn-accent { background: var(--accent); color: #fff; border: none; padding: 12px 26px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; text-decoration: none; display: inline-block; }
+    .btn-accent:hover { background: #d14800; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 24px 20px; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo"><span class="logo-dot"></span> EL · Influence Academy</a>
+  <div class="nav-right">
+    <a href="index.html" class="back-link">← На главную</a>
+    <span class="nav-grade-badge ngb-junior">Junior · Модуль 1</span>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <h3>Программа обучения</h3>
+      <p>Influence маркетинг с нуля</p>
+      <div class="overall-bar">
+        <div class="ob-row"><span>Прогресс</span><span class="ob-pct">20%</span></div>
+        <div class="ob-track"><div class="ob-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="grade-tabs">
+      <button class="grade-tab active" onclick="switchGrade('junior')">Junior</button>
+      <button class="grade-tab" onclick="switchGrade('middle')">Middle</button>
+      <button class="grade-tab" onclick="switchGrade('senior')">Senior</button>
+    </div>
+
+    <div class="lesson-scroll" id="lessonList">
+      <!-- Rendered by JS -->
+    </div>
+  </aside>
+
+  <main class="main" id="mainContent">
+    <!-- Rendered by JS -->
+  </main>
+</div>
+
+<script>
+const curriculum = {
+  junior: {
+    modules: [
+      {
+        title: 'Модуль 1 · Основы',
+        lessons: [
+          { id: 'j1', title: 'Рынок инфлюенсеров', dur: '10 мин', status: 'active' },
+          { id: 'j2', title: 'Типы инфлюенсеров', dur: '8 мин', status: 'done' },
+          { id: 'j3', title: 'Анализ аудитории', dur: '12 мин', status: 'locked' },
+          { id: 'j4', title: 'Основные метрики', dur: '15 мин', status: 'locked' },
+        ]
+      },
+      {
+        title: 'Модуль 2 · Коллаборации',
+        lessons: [
+          { id: 'j5', title: 'Поиск инфлюенсеров', dur: '10 мин', status: 'locked' },
+          { id: 'j6', title: 'Написание брифа', dur: '14 мин', status: 'locked' },
+          { id: 'j7', title: 'Оценка результатов', dur: '11 мин', status: 'locked' },
+        ]
+      },
+      {
+        title: 'Модуль 3 · Аналитика',
+        lessons: [
+          { id: 'j8', title: 'KPI и отчётность', dur: '13 мин', status: 'locked' },
+          { id: 'j9', title: 'Постаналитика кампании', dur: '10 мин', status: 'locked' },
+        ]
+      }
+    ]
+  },
+  middle: {
+    modules: [
+      {
+        title: 'Модуль 4 · Стратегия',
+        lessons: [
+          { id: 'm1', title: 'Медиапланирование', dur: '15 мин', status: 'locked' },
+          { id: 'm2', title: 'Контент-стратегия', dur: '12 мин', status: 'locked' },
+          { id: 'm3', title: 'Переговоры с агентами', dur: '14 мин', status: 'locked' },
+        ]
+      },
+      {
+        title: 'Модуль 5 · Кампании',
+        lessons: [
+          { id: 'm4', title: 'Мультиканальные кампании', dur: '18 мин', status: 'locked' },
+          { id: 'm5', title: 'Управление контрактами', dur: '11 мин', status: 'locked' },
+          { id: 'm6', title: 'ROI и оптимизация', dur: '16 мин', status: 'locked' },
+        ]
+      }
+    ]
+  },
+  senior: {
+    modules: [
+      {
+        title: 'Модуль 7 · Лидерство',
+        lessons: [
+          { id: 's1', title: 'Управление командой', dur: '20 мин', status: 'locked' },
+          { id: 's2', title: 'Brand building', dur: '18 мин', status: 'locked' },
+          { id: 's3', title: 'P&L и бюджеты', dur: '22 мин', status: 'locked' },
+        ]
+      },
+      {
+        title: 'Модуль 8 · Стратегия 360°',
+        lessons: [
+          { id: 's4', title: 'Стратегические альянсы', dur: '15 мин', status: 'locked' },
+          { id: 's5', title: 'Масштабирование агентства', dur: '20 мин', status: 'locked' },
+        ]
+      }
+    ]
+  }
+};
+
+const lessonContent = {
+  j1: {
+    badge: 'Junior · Модуль 1 · Урок 1',
+    title: 'Рынок инфлюенсеров:<br>кто, зачем и как',
+    meta: ['⏱ 10 минут', '📖 Теория + примеры', '🎯 Базовый уровень'],
+    blocks: [
+      {
+        label: 'Введение',
+        content: `<p>Influence-маркетинг — это продвижение через людей, которым доверяет аудитория. В отличие от классической рекламы, здесь ключевую роль играет <strong>личный авторитет</strong> инфлюенсера: его подписчики воспринимают рекомендации как совет от знакомого, а не как рекламный посыл.</p>
+        <p>Рынок вырос с $1.7 млрд в 2016 году до более $21 млрд в 2023-м. Бренды всех размеров — от стартапов до транснациональных корпораций — используют этот инструмент как часть маркетинг-микса.</p>`,
+        insight: 'Люди покупают у людей. Инфлюенсер — это мост между брендом и аудиторией, построенный на доверии.'
+      },
+      {
+        label: 'Типы инфлюенсеров по охвату',
+        type: 'concepts'
+      },
+      {
+        label: 'Ключевые метрики — первое знакомство',
+        type: 'table'
+      },
+      {
+        label: 'Зачем это бизнесу',
+        content: `<p>Influence-маркетинг решает задачи на разных этапах воронки: от <strong>знакомства с брендом</strong> (awareness) до <strong>прямых продаж</strong> через промокоды и партнёрские ссылки.</p>
+        <p>Главное преимущество — нативность. Контент выглядит органично в ленте, а не как баннер, который мозг автоматически игнорирует. CTR у influence-контента в 2–5 раз выше, чем у таргетированной рекламы.</p>`,
+        insight: 'Nano и micro-инфлюенсеры часто дают лучший ROI, чем мега-звёзды — из-за высокого ER и доверия аудитории.'
+      }
+    ]
+  },
+  j2: {
+    badge: 'Junior · Модуль 1 · Урок 2',
+    title: 'Типы инфлюенсеров:<br>как выбрать нужного',
+    meta: ['⏱ 8 минут', '📖 Теория', '🎯 Базовый уровень'],
+    blocks: [
+      {
+        label: 'Классификация',
+        content: `<p>Выбор типа инфлюенсера зависит от цели кампании, бюджета и целевой аудитории. Нет универсального лучшего выбора — каждый тип решает свои задачи.</p>
+        <p>Ключевой принцип: <strong>размер аудитории не равен эффективности</strong>. Часто маленький, но вовлечённый блогер приносит лучший результат, чем знаменитость с миллионами подписчиков.</p>`,
+        insight: 'Средний ER у нано-инфлюенсеров — 5–8%. У мега-звёзд — 1–2%. Разница в 4–5 раз.'
+      },
+      {
+        label: 'Типы по охвату',
+        type: 'concepts'
+      },
+      {
+        label: 'Когда какой тип выбирать',
+        content: `<p><strong>Nano / Micro</strong> — идеально для нишевых продуктов, локального бизнеса, первых тестов с небольшим бюджетом.</p>
+        <p><strong>Macro</strong> — для масштабирования проверенной кампании, выхода в новые регионы.</p>
+        <p><strong>Mega</strong> — для имиджевых кампаний, выхода на массовый рынок, крупных запусков.</p>`,
+      }
+    ]
+  }
+};
+
+let currentGrade = 'junior';
+let currentLesson = 'j1';
+
+function switchGrade(grade) {
+  currentGrade = grade;
+  document.querySelectorAll('.grade-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['junior','middle','senior'][i] === grade);
+  });
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const data = curriculum[currentGrade];
+  let html = '';
+  data.modules.forEach(mod => {
+    html += `<div class="module-header">${mod.title}</div>`;
+    mod.lessons.forEach(l => {
+      const isActive = l.id === currentLesson;
+      const statusClass = l.status === 'done' ? 'ls-done' : l.status === 'active' ? 'ls-active' : 'ls-locked';
+      const statusIcon = l.status === 'done' ? '✓' : l.status === 'active' ? '▶' : '🔒';
+      const completedClass = l.status === 'done' ? ' completed' : '';
+      html += `<div class="lesson-item${isActive ? ' active' : ''}${completedClass}" onclick="loadLesson('${l.id}')">
+        <div class="lesson-status ${statusClass}">${statusIcon}</div>
+        <div class="lesson-name">${l.title}</div>
+        <div class="lesson-dur">${l.dur}</div>
+      </div>`;
+    });
+  });
+  document.getElementById('lessonList').innerHTML = html;
+}
+
+function loadLesson(id) {
+  currentLesson = id;
+  renderSidebar();
+  const lesson = lessonContent[id];
+  if (!lesson) {
+    document.getElementById('mainContent').innerHTML = `
+      <div style="padding:80px 20px;text-align:center;">
+        <div style="font-size:40px;margin-bottom:16px;">🔒</div>
+        <h2 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;">Урок заблокирован</h2>
+        <p style="color:var(--muted);font-size:14px;">Завершите предыдущие уроки, чтобы открыть этот материал.</p>
+      </div>`;
+    return;
+  }
+  let html = `
+    <div class="breadcrumb">
+      <a href="index.html">Главная</a><span class="bc-sep">/</span>
+      <span>${currentGrade.charAt(0).toUpperCase()+currentGrade.slice(1)}</span><span class="bc-sep">/</span>
+      <span class="bc-cur">${lesson.badge}</span>
+    </div>
+    <div class="lesson-badge-row"><span class="lbadge">${lesson.badge}</span></div>
+    <h1 class="lesson-title">${lesson.title}</h1>
+    <div class="lesson-meta">${lesson.meta.map(m=>`<div class="meta-item">${m}</div>`).join('')}</div>
+    <div class="ai-strip">
+      <div class="ai-strip-left">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <strong>AI ассистент готов помочь</strong>
+          <span>Задай любой вопрос по этому уроку</span>
+          <div class="ai-online"><span class="ai-online-dot"></span> Онлайн</div>
+        </div>
+      </div>
+      <a href="ai-assistant.html" class="ai-ask">Спросить AI →</a>
+    </div>`;
+
+  lesson.blocks.forEach(block => {
+    html += `<div class="cblock"><div class="cblock-label">${block.label}</div>`;
+    if (block.type === 'concepts') {
+      html += `<div class="concept-grid">
+        <div class="cc"><span class="cc-tag t-nano">Nano</span><div class="cc-title">Нано-инфлюенсер</div><div class="cc-sub">Высокое доверие, узкая нишевая аудитория</div><div class="cc-followers">1K – 10K подписчиков</div></div>
+        <div class="cc"><span class="cc-tag t-micro">Micro</span><div class="cc-title">Микро-инфлюенсер</div><div class="cc-sub">Хороший engagement, доступная стоимость</div><div class="cc-followers">10K – 100K подписчиков</div></div>
+        <div class="cc"><span class="cc-tag t-macro">Macro</span><div class="cc-title">Макро-инфлюенсер</div><div class="cc-sub">Широкий охват, медийное лицо</div><div class="cc-followers">100K – 1M подписчиков</div></div>
+        <div class="cc"><span class="cc-tag t-mega">Mega</span><div class="cc-title">Мега-инфлюенсер</div><div class="cc-sub">Максимальный охват, celebrity-уровень</div><div class="cc-followers">1M+ подписчиков</div></div>
+      </div>`;
+    } else if (block.type === 'table') {
+      html += `<table class="mtable">
+        <thead><tr><th>Метрика</th><th>Что измеряет</th><th>Формула</th></tr></thead>
+        <tbody>
+          <tr><td class="td-name">ER (Engagement Rate)</td><td class="td-desc">Вовлечённость аудитории</td><td><span class="td-formula">(лайки+комм.) / охват × 100</span></td></tr>
+          <tr><td class="td-name">Reach</td><td class="td-desc">Уникальные пользователи, увидевшие пост</td><td><span class="td-formula">аналитика платформы</span></td></tr>
+          <tr><td class="td-name">CPM</td><td class="td-desc">Стоимость 1000 показов</td><td><span class="td-formula">бюджет / показы × 1000</span></td></tr>
+          <tr><td class="td-name">CPE</td><td class="td-desc">Стоимость одного взаимодействия</td><td><span class="td-formula">бюджет / engagements</span></td></tr>
+          <tr><td class="td-name">Conversion Rate</td><td class="td-desc">Доля совершивших целевое действие</td><td><span class="td-formula">конверсии / клики × 100</span></td></tr>
+        </tbody>
+      </table>`;
+    } else {
+      html += `<div class="cblock-text">${block.content}</div>`;
+    }
+    if (block.insight) {
+      html += `<div class="insight"><div class="insight-label">💡 Ключевая мысль</div><div class="insight-text">${block.insight}</div></div>`;
+    }
+    html += `</div>`;
+  });
+
+  html += `<div class="action-row">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="index.html" class="btn-ghost">← Назад</a>
+      <a href="test.html" class="btn-gold">📝 Пройти тест</a>
+    </div>
+    <button class="btn-accent" onclick="nextLesson()">Следующий урок →</button>
+  </div>`;
+
+  document.getElementById('mainContent').innerHTML = html;
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
+function nextLesson() {
+  const allLessons = [];
+  Object.values(curriculum).forEach(g => g.modules.forEach(m => m.lessons.forEach(l => allLessons.push(l.id))));
+  const idx = allLessons.indexOf(currentLesson);
+  if (idx < allLessons.length - 1) loadLesson(allLessons[idx + 1]);
+}
+
+// Init
+renderSidebar();
+loadLesson('j1');
+</script>
+</body>
+</html>
